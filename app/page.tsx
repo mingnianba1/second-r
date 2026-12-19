@@ -1,25 +1,17 @@
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import prisma from "@/lib/db";
 
-export default function Home() {
-  const posts = [
+export default async function Home() {
+  const posts = await prisma.blogPost.findMany(
     {
-      id: '1',
-      slug: "learn-nextjs-basics",
-      title: "Learn Next.js Basics",
-      content: `# Learn Next.js Basics
-  Next.js is a popular React framework that helps you build fast and SEO-friendly websites.
+      take: 3,
+      orderBy:{ createdAt: "desc" },
+    }
+  )
 
-  ## Why Use Next.js?
-  - Built-in routing system
-  - Server-side rendering and static generation
-  - Great developer experience
-
-  **Tip:** Start with the App Router if you are building new projects.`,
-    },
-  ];
   return (
     <main className="min-h-screen">
       <section className="flex flex-col items-center justify-center py-20 px-4 text-center">
@@ -51,6 +43,7 @@ export default function Home() {
         ) : (
           <p className="text-muted-foreground">No posts found.</p>
         )}
+        <Button className="mt-4" render={<Link href="/blog" />}>View All<ArrowRight/></Button>
       </section>
     </main>
   );
