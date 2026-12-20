@@ -24,19 +24,17 @@ export default function MarkdownRenderer({ content }: { content: string }) {
         ),
         li: ({ children }) => <li className="mb-1">{children}</li>,
         code: ({ children, className }) => {
-          const isInline = !className;
-          return isInline ? (
-            <code className="bg-muted px-1.5 py-0.5 rounded text-sm">
-              {children}
-            </code>
+          const isBlock = Boolean(className);
+          return isBlock ? (
+            <code className={className}>{children}</code>
           ) : (
-            <code className="block bg-muted p-4 rounded-lg overflow-x-auto text-sm mb-4">
+            <code className="bg-muted px-1.5 py-0.5 rounded text-sm">
               {children}
             </code>
           );
         },
         pre: ({ children }) => (
-          <pre className="bg-muted p-4 rounded-lg overflow-x-auto mb-4">
+          <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-sm mb-4 [&>code]:bg-transparent [&>code]:p-0 [&>code]:rounded-none">
             {children}
           </pre>
         ),

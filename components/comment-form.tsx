@@ -9,10 +9,15 @@ import { useSession } from "@/lib/auth-client";
 import { Card, CardContent } from "./ui/card";
 
 export default function CommentForm() {
-  const { data: session } = useSession();
+  const { data: session, isPending } = useSession();
   const [content, setContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+
+  if (isPending) {
+    return null;
+  }
 
   if (!session?.user) {
     return (
@@ -31,6 +36,7 @@ export default function CommentForm() {
     if (!content.trim()) return;
 
     setIsSubmitting(true);
+    setError(null);
     try {
       const res = await fetch("/api/comments", {
         method: "POST",
@@ -41,9 +47,13 @@ export default function CommentForm() {
       if (res.ok) {
         setContent("");
         router.refresh();
+      } else {
+        const data = await res.json().catch(() => null);
+        setError(data?.error || "Failed to post comment. Please try again.");
       }
-    } catch (error) {
-      console.error("Failed to submit comment:", error);
+    } catch (err) {
+      console.error("Failed to submit comment:", err);
+      setError("Network error. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -56,7 +66,9 @@ export default function CommentForm() {
         onChange={(e) => setContent(e.target.value)}
         placeholder="Write your comment..."
         rows={3}
+        maxLength={1000}
       />
+      {error && <p className="text-sm text-destructive">{error}</p>}
       <Button
         type="submit"
         disabled={isSubmitting || !content.trim()}

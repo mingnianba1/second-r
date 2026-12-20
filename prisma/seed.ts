@@ -26,8 +26,13 @@ React lets you build interactive user interfaces using components.
   ];
 
   for (const post of blogPosts) {
-    await prisma.blogPost.create({
-      data: post,
+    await prisma.blogPost.upsert({
+      where: { slug: post.slug },
+      update: {
+        title: post.title,
+        content: post.content,
+      },
+      create: post,
     });
   }
 }

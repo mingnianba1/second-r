@@ -19,6 +19,7 @@ export default function AuthButton() {
   const signInBtn = async () => {
     await signIn.social({
       provider: "github",
+      callbackURL: "/comments",
     });
   };
 
